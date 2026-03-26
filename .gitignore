@@ -1,4 +1,20 @@
 # Python
+# Large files
+*.h5
+*.mkv
+*.mp4
+
+# Dataset (optional if large)
+Datasets/
+
+# Python
+__pycache__/
+venv/
+
+# DB
+*.db
+instance/
+
 __pycache__/
 *.pyc
 *.pyo
