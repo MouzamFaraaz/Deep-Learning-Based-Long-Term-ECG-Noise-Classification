@@ -1,0 +1,63 @@
+
+======================================================================
+ECG CLASSIFICATION MODEL - TRAINING REPORT
+======================================================================
+
+Algorithm: 1D-CNN (Scratch)
+Timestamp: 2026-01-21T21:01:05.208208
+
+TRAINING CONFIGURATION
+----------------------------------------------------------------------
+Epochs: 10
+Batch Size: 32
+Train Samples: 3000
+Test Samples: 2661
+
+OVERALL PERFORMANCE METRICS
+----------------------------------------------------------------------
+Accuracy:   0.1879
+Loss:       18.0306
+Precision:  0.0353
+Recall:     0.1879
+F1-Score:   0.0594
+
+PER-CLASS PERFORMANCE
+----------------------------------------------------------------------
+
+Class N:
+  Precision: 0.0000
+  Recall:    0.0000
+  F1-Score:  0.0000
+  Samples:   500
+
+Class S:
+  Precision: 0.0000
+  Recall:    0.0000
+  F1-Score:  0.0000
+  Samples:   500
+
+Class V:
+  Precision: 0.0000
+  Recall:    0.0000
+  F1-Score:  0.0000
+  Samples:   500
+
+Class F:
+  Precision: 0.0000
+  Recall:    0.0000
+  F1-Score:  0.0000
+  Samples:   161
+
+Class Q:
+  Precision: 0.0000
+  Recall:    0.0000
+  F1-Score:  0.0000
+  Samples:   500
+
+Class M:
+  Precision: 1.0000
+  Recall:    1.0000
+  F1-Score:  1.0000
+  Samples:   500
+
+======================================================================

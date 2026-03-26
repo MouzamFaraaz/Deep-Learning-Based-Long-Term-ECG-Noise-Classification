@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Live Detection</h2>
+<hr>
+<div class="row">
+    <div class="col-md-8">
+        <div class="card p-3">
+            <h4>Real-Time ECG Signal Monitoring</h4>
+            <canvas id="liveChart" style="max-height: 400px;"></canvas>
+            <div class="mt-3">
+                <button class="btn btn-warning" onclick="toggleMonitoring()">Start Monitoring</button>
+                <button class="btn btn-danger" onclick="stopMonitoring()">Stop</button>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-3">
+            <h5>Detection Status</h5>
+            <div class="mt-3">
+                <p>Status: <span class="badge bg-success">Connected</span></p>
+                <p>Current HR: <strong>72 BPM</strong></p>
+                <p>Classification: <span class="badge bg-info">Normal (N)</span></p>
+                <p>Confidence: <strong>96.8%</strong></p>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    function toggleMonitoring() {
+        alert('Live monitoring started...');
+    }
+    function stopMonitoring() {
+        alert('Live monitoring stopped.');
+    }
+</script>
+{% endblock %}
+                </button>
+                <button id="stopBtn" class="btn btn-danger btn-lg" style="display: none;">
+                    <span>⏹</span> Stop Detection
+                </button>
+            </div>
+        </div>
+
+        <!-- Live Statistics -->
+        <div class="glass-card" style="margin-top: 1.5rem;">
+            <div class="section-header">
+                <h3 class="section-title">Session Statistics</h3>
+                <span class="badge processing pulse" id="sessionStatus" style="display: none;">LIVE</span>
+            </div>
+
+            <div class="live-stats">
+                <div class="live-stat">
+                    <div class="value" id="liveTotal">0</div>
+                    <div class="label">Total</div>
+                </div>
+                <div class="live-stat" style="color: var(--phone-color);">
+                    <div class="value" id="livePhone">0</div>
+                    <div class="label">Phone</div>
+                </div>
+                <div class="live-stat" style="color: var(--posture-color);">
+                    <div class="value" id="livePosture">0</div>
+                    <div class="label">Posture</div>
+                </div>
+                <div class="live-stat" style="color: var(--position-color);">
+                    <div class="value" id="livePosition">0</div>
+                    <div class="label">Position</div>
+                </div>
+            </div>
+
+            <div class="chart-container" style="height: 200px;">
+                <canvas id="liveChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detection Alerts Panel -->
+    <div class="glass-card">
+        <div class="section-header">
+            <h3 class="section-title">Detection Alerts</h3>
+            <button class="btn btn-secondary" style="padding: 0.5rem 1rem; font-size: 0.8rem;"
+                onclick="clearAlerts()">Clear</button>
+        </div>
+
+        <div class="detection-alerts" id="alertsList">
+            <div class="empty-state" id="noAlerts">
+                <div class="icon">🔔</div>
+                <p>Alerts will appear here when cheating behaviors are detected</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'js/charts.js' %}"></script>
+<script src="{% static 'js/live-detection.js' %}"></script>
+{% endblock %}

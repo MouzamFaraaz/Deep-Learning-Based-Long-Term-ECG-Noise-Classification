@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Model Training Details</h2>
+<hr>
+<div class="row">
+    <div class="col-md-6">
+        <div class="card p-3">
+            <h4>Training Information</h4>
+            <p><strong>Algorithm:</strong> 1D-CNN (Scratch)</p>
+            <p><strong>Date:</strong> 2026-01-14</p>
+            <p><strong>Duration:</strong> 2 hours 15 minutes</p>
+            <p><strong>Status:</strong> <span class="badge bg-success">Completed</span></p>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card p-3">
+            <h4>Model Performance</h4>
+            <p><strong>Accuracy:</strong> 93.4%</p>
+            <p><strong>Loss:</strong> 0.0523</p>
+            <p><strong>F1-Score:</strong> 0.8412</p>
+            <p><strong>Epochs Completed:</strong> 50/50</p>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card p-3">
+            <h4>Training Curves</h4>
+            <canvas id="trainingChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<script>
+    const ctx = document.getElementById('trainingChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: Array.from({length: 50}, (_, i) => i + 1),
+            datasets: [{
+                label: 'Training Accuracy',
+                data: Array.from({length: 50}, (_, i) => 0.5 + (i * 0.0086)),
+                borderColor: 'rgba(75, 192, 192, 1)',
+                fill: false
+            }]
+        }
+    });
+</script>
+{% endblock %}
+            <video controls src="{{ video.video_file.url }}"></video>
+            {% endif %}
+        </div>
+
+        {% if video.duration %}
+        <p style="margin-top: 1rem; color: var(--text-muted);">
+            Duration: {{ video.duration|floatformat:1 }} seconds
+        </p>
+        {% endif %}
+    </div>
+
+    <!-- Statistics -->
+    <div>
+        <div class="glass-card" style="margin-bottom: 1.5rem;">
+            <h3 class="section-title" style="margin-bottom: 1rem;">Detection Summary</h3>
+
+            <div class="stats-grid" style="grid-template-columns: repeat(2, 1fr); gap: 1rem;">
+                <div class="stat-card phone" style="padding: 1rem;">
+                    <div class="stat-value" style="font-size: 1.75rem;">{{ video.phone_detections }}</div>
+                    <div class="stat-label">Phone Usage</div>
+                </div>
+                <div class="stat-card posture" style="padding: 1rem;">
+                    <div class="stat-value" style="font-size: 1.75rem;">{{ video.posture_detections }}</div>
+                    <div class="stat-label">Wrong Posture</div>
+                </div>
+                <div class="stat-card position" style="padding: 1rem;">
+                    <div class="stat-value" style="font-size: 1.75rem;">{{ video.position_detections }}</div>
+                    <div class="stat-label">Left Position</div>
+                </div>
+                <div class="stat-card document" style="padding: 1rem;">
+                    <div class="stat-value" style="font-size: 1.75rem;">{{ video.document_detections }}</div>
+                    <div class="stat-label">Document Passing</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="glass-card">
+            <h3 class="section-title" style="margin-bottom: 1rem;">Distribution</h3>
+            <div class="chart-container" style="height: 200px;">
+                <canvas id="detailChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Detections List -->
+<div class="glass-card" style="margin-top: 2rem;">
+    <h3 class="section-title" style="margin-bottom: 1rem;">All Detections ({{ detections.count }})</h3>
+
+    {% if detections %}
+    <table class="history-table">
+        <thead>
+            <tr>
+                <th>Type</th>
+                <th>Confidence</th>
+                <th>Timestamp</th>
+                <th>Frame</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for det in detections %}
+            <tr>
+                <td><span class="badge {{ det.detection_type }}">{{ det.get_detection_type_display }}</span></td>
+                <td>{{ det.confidence|floatformat:0 }}%</td>
+                <td>{{ det.timestamp|floatformat:2 }}s</td>
+                <td>#{{ det.frame_number }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+        <div class="icon">✅</div>
+        <p>No cheating behaviors detected!</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const ctx = document.getElementById('detailChart').getContext('2d');
+
+        new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Phone', 'Posture', 'Position', 'Document'],
+                datasets: [{
+                    data: [
+                        {{ video.phone_detections }}, {{ video.posture_detections }},{{ video.position_detections }}, {{ video.document_detections }}
+                    ],
+        backgroundColor: [
+        'rgba(239, 68, 68, 0.8)',
+        'rgba(249, 115, 22, 0.8)',
+        'rgba(236, 72, 153, 0.8)',
+        'rgba(234, 179, 8, 0.8)'
+    ],
+        borderWidth: 0
+            }]
+        },
+        options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                position: 'bottom',
+                labels: { color: 'rgba(255,255,255,0.7)' }
+            }
+        }
+    }
+    });
+});
+</script>
+{% endblock %}

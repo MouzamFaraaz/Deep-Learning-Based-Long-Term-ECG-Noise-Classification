@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row">
+    <div class="col-md-6">
+        <div class="card p-4">
+            <h3>Upload ECG Data for Prediction</h3>
+            <p class="text-muted">Select an ECG signal file (.csv, .png, or .jpg) to perform deep learning classification.</p>
+            
+            {% if error %}
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <strong>Error:</strong> {{ error }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            {% endif %}
+            
+            <form method="POST" enctype="multipart/form-data" class="mt-4">
+                <div class="mb-3">
+                    <label class="form-label"><strong>Select ECG Image File</strong></label>
+                    <input type="file" name="datafile" class="form-control bg-transparent text-white" accept=".png,.jpg,.jpeg,.csv" required>
+                    <small class="text-muted">Supported formats: PNG, JPG, JPEG, CSV</small>
+                </div>
+                <button type="submit" class="btn btn-primary w-100">Analyze ECG Signal</button>
+            </form>
+            
+            <div class="mt-4 p-3 bg-secondary bg-opacity-25 rounded">
+                <h6>About ECG Classification</h6>
+                <ul class="small text-muted">
+                    <li><strong>N</strong>: Normal heartbeat</li>
+                    <li><strong>S</strong>: Supraventricular premature beat</li>
+                    <li><strong>V</strong>: Premature ventricular contraction</li>
+                    <li><strong>F</strong>: Fusion of ventricular and normal</li>
+                    <li><strong>Q</strong>: Paced or unclassifiable beat</li>
+                    <li><strong>M</strong>: Missing or unclassifiable</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    
+    {% if result %}
+    <div class="col-md-6">
+        <div class="card p-4">
+            <h3>Prediction Results</h3>
+            <hr>
+            
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <h5>Predicted Class: <span class="text-info">{{ result.predicted_class }}</span></h5>
+                <p class="mb-0">Confidence: <strong>{{ result.confidence }}</strong></p>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            
+            <div class="mt-4">
+                <h5>Class Probabilities</h5>
+                <div class="table-responsive">
+                    <table class="table table-dark table-sm">
+                        <thead>
+                            <tr>
+                                <th>Class</th>
+                                <th>Probability</th>
+                                <th>Progress</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for class_name, prob in class_probs.items() %}
+                            <tr>
+                                <td><strong>{{ class_name }}</strong></td>
+                                <td>{{ "%.4f"|format(prob) }}</td>
+                                <td>
+                                    <div class="progress" style="height: 20px;">
+                                        <div class="progress-bar" role="progressbar" 
+                                             style="width: {{ prob*100 }}%;" 
+                                             aria-valuenow="{{ prob*100 }}" aria-valuemin="0" aria-valuemax="100">
+                                            {{ "%.1f"|format(prob*100) }}%
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <div class="mt-4">
+                <h5>Confidence Distribution</h5>
+                <canvas id="classChart" style="max-height: 300px;"></canvas>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+{% if result and graph_data %}
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card p-4">
+            <h4>Detailed Analysis</h4>
+            <div class="row">
+                <div class="col-md-6">
+                    <h5>Class Distribution</h5>
+                    <canvas id="barChart"></canvas>
+                </div>
+                <div class="col-md-6">
+                    <h5>Probability Distribution</h5>
+                    <canvas id="pieChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Bar Chart - Class Probabilities
+    const barCtx = document.getElementById('barChart').getContext('2d');
+    new Chart(barCtx, {
+        type: 'bar',
+        data: {
+            labels: {{ graph_data.labels|tojson }},
+            datasets: [{
+                label: 'Probability (%)',
+                data: {{ graph_data.data|tojson }},
+                backgroundColor: [
+                    'rgba(54, 162, 235, 0.7)',
+                    'rgba(75, 192, 192, 0.7)',
+                    'rgba(255, 206, 86, 0.7)',
+                    'rgba(255, 99, 132, 0.7)',
+                    'rgba(153, 102, 255, 0.7)',
+                    'rgba(255, 159, 64, 0.7)'
+                ],
+                borderColor: [
+                    'rgba(54, 162, 235, 1)',
+                    'rgba(75, 192, 192, 1)',
+                    'rgba(255, 206, 86, 1)',
+                    'rgba(255, 99, 132, 1)',
+                    'rgba(153, 102, 255, 1)',
+                    'rgba(255, 159, 64, 1)'
+                ],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            scales: {
+                y: { beginAtZero: true, max: 100 }
+            }
+        }
+    });
+    
+    // Pie Chart - Overall Distribution
+    const pieCtx = document.getElementById('pieChart').getContext('2d');
+    new Chart(pieCtx, {
+        type: 'doughnut',
+        data: {
+            labels: {{ graph_data.labels|tojson }},
+            datasets: [{
+                data: {{ graph_data.data|tojson }},
+                backgroundColor: [
+                    'rgba(54, 162, 235, 0.8)',
+                    'rgba(75, 192, 192, 0.8)',
+                    'rgba(255, 206, 86, 0.8)',
+                    'rgba(255, 99, 132, 0.8)',
+                    'rgba(153, 102, 255, 0.8)',
+                    'rgba(255, 159, 64, 0.8)'
+                ],
+                borderWidth: 2
+            }]
+        }
+    });
+    
+    // Confidence Chart
+    const classCtx = document.getElementById('classChart').getContext('2d');
+    new Chart(classCtx, {
+        type: 'line',
+        data: {
+            labels: {{ graph_data.labels|tojson }},
+            datasets: [{
+                label: 'Probability (%)',
+                data: {{ graph_data.data|tojson }},
+                borderColor: 'rgba(75, 192, 192, 1)',
+                backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                fill: true,
+                tension: 0.4,
+                pointRadius: 5,
+                pointBackgroundColor: 'rgba(75, 192, 192, 1)'
+            }]
+        },
+        options: {
+            scales: {
+                y: { beginAtZero: true, max: 100 }
+            }
+        }
+    });
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <h2>Admin Dashboard</h2>
+        <hr>
+    </div>
+</div>
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card p-3">
+            <h4>System Overview</h4>
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item bg-transparent text-white border-light">Dataset Size: 109,446 Samples</li>
+                <li class="list-group-item bg-transparent text-white border-light">Categories: 5 (N, S, V, F, Q)</li>
+                <li class="list-group-item bg-transparent text-white border-light">Sampling Frequency: 125Hz</li>
+            </ul>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card p-3">
+            <h4>Model Performance</h4>
+            <canvas id="performanceChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card p-3">
+            <h4>Accuracy Trends</h4>
+            <canvas id="accuracyTrendChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<script>
+    const ctx1 = document.getElementById('performanceChart').getContext('2d');
+    new Chart(ctx1, {
+        type: 'bar',
+        data: {
+            labels: {{ labels|tojson }},
+            datasets: [{
+                label: 'Accuracy',
+                data: {{ accuracies|tojson }},
+                backgroundColor: 'rgba(54, 162, 235, 0.5)',
+                borderColor: 'rgba(54, 162, 235, 1)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            scales: {
+                y: { beginAtZero: true, max: 1 }
+            }
+        }
+    });
+
+    const ctx2 = document.getElementById('accuracyTrendChart').getContext('2d');
+    new Chart(ctx2, {
+        type: 'line',
+        data: {
+            labels: {{ labels|tojson }},
+            datasets: [{
+                label: 'Model Accuracy Progress',
+                data: {{ accuracies|tojson }},
+                fill: false,
+                borderColor: 'rgb(75, 192, 192)',
+                tension: 0.1
+            }]
+        }
+    });
+</script>
+{% endblock %}

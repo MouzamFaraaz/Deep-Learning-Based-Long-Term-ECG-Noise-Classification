@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="text-center">
+    <h1>A Deep and Interpretable Learning Approach for Long-Term ECG Clinical Noise Classification</h1>
+    <p class="lead">Advanced arrhythmia detection and signal analysis using Deep Convolutional Neural Networks.</p>
+    <div class="mt-4">
+        <a href="{{ url_for('login') }}" class="btn btn-primary btn-lg px-5">Get Started</a>
+    </div>
+</div>
+<div class="row mt-5">
+    <div class="col-md-4">
+        <div class="card p-3 h-100">
+            <h3>1-D CNN</h3>
+            <p>Designed from scratch for raw ECG signal classification with high precision.</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-3 h-100">
+            <h3>Transfer Learning</h3>
+            <p>Pre-trained 2-D CNNs fine-tuned for specialized clinical noise detection.</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-3 h-100">
+            <h3>Interpretability</h3>
+            <p>Autoencoder architectures providing qualitative explanations via latent space data regionalization.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

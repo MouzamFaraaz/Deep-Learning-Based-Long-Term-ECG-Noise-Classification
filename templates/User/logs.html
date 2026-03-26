@@ -1,0 +1,224 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>My Prediction Logs & Statistics</h2>
+<hr>
+
+<!-- Statistics Dashboard -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card p-3 text-center bg-primary bg-opacity-10">
+            <h6 class="text-muted">Total Predictions</h6>
+            <h3>{{ stats.total_predictions if stats else 0 }}</h3>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card p-3 text-center bg-success bg-opacity-10">
+            <h6 class="text-muted">Average Confidence</h6>
+            <h3>{{ "%.2f"|format(stats.avg_confidence * 100) if stats else 0 }}%</h3>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card p-3 text-center bg-info bg-opacity-10">
+            <h6 class="text-muted">Latest Prediction</h6>
+            <h5>{{ logs[0].prediction if logs else 'N/A' }}</h5>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card p-3 text-center bg-warning bg-opacity-10">
+            <h6 class="text-muted">Most Common Class</h6>
+            <h5>{{ stats.most_common_class if stats else 'N/A' }}</h5>
+        </div>
+    </div>
+</div>
+
+<!-- Prediction History Table -->
+<div class="card p-3 mb-4">
+    <h5>Prediction History</h5>
+    <div class="table-responsive">
+        <table class="table table-dark table-hover table-striped">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Date & Time</th>
+                    <th>Source/Filename</th>
+                    <th>Predicted Class</th>
+                    <th>Confidence</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ log.timestamp.strftime('%Y-%m-%d %H:%M:%S') if log.timestamp else 'N/A' }}</td>
+                    <td><small>{{ log.filename }}</small></td>
+                    <td>
+                        <span class="badge bg-primary">{{ log.prediction }}</span>
+                    </td>
+                    <td>
+                        <div class="progress" style="height: 20px; width: 150px;">
+                            <div class="progress-bar" role="progressbar" 
+                                 style="width: {{ log.confidence * 100 }}%;" 
+                                 aria-valuenow="{{ log.confidence * 100 }}" aria-valuemin="0" aria-valuemax="100">
+                                {{ "%.1f"|format(log.confidence * 100) }}%
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        {% if log.confidence > 0.8 %}
+                            <span class="badge bg-success">High Confidence</span>
+                        {% elif log.confidence > 0.6 %}
+                            <span class="badge bg-warning">Medium</span>
+                        {% else %}
+                            <span class="badge bg-danger">Low</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="text-center text-muted">No prediction logs available yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Charts Section -->
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card p-3">
+            <h5>Class Distribution</h5>
+            <canvas id="classDistributionChart" style="max-height: 300px;"></canvas>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card p-3">
+            <h5>Confidence Trend Over Time</h5>
+            <canvas id="confidenceTrendChart" style="max-height: 300px;"></canvas>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card p-3">
+            <h5>Detailed Class Statistics</h5>
+            <div class="row">
+                <div class="col-md-6">
+                    <canvas id="pieChart"></canvas>
+                </div>
+                <div class="col-md-6">
+                    <div class="table-responsive">
+                        <table class="table table-dark table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Class</th>
+                                    <th>Count</th>
+                                    <th>Percentage</th>
+                                    <th>Avg Confidence</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for class_name, count in stats.class_distribution.items() if stats %}
+                                <tr>
+                                    <td><strong>{{ class_name }}</strong></td>
+                                    <td>{{ count }}</td>
+                                    <td>{{ "%.1f"|format((count / stats.total_predictions) * 100) }}%</td>
+                                    <td>{{ stats.avg_confidence_by_class.get(class_name, '0')|default('N/A') }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Data from server
+    const classDistribution = {{ stats.class_distribution|tojson if stats else {} }};
+    const confidenceTrend = {{ stats.confidence_trend|tojson if stats else [] }};
+    
+    // Class Distribution Bar Chart
+    const classCtx = document.getElementById('classDistributionChart').getContext('2d');
+    new Chart(classCtx, {
+        type: 'bar',
+        data: {
+            labels: Object.keys(classDistribution),
+            datasets: [{
+                label: 'Prediction Count',
+                data: Object.values(classDistribution),
+                backgroundColor: [
+                    'rgba(54, 162, 235, 0.7)',
+                    'rgba(75, 192, 192, 0.7)',
+                    'rgba(255, 206, 86, 0.7)',
+                    'rgba(255, 99, 132, 0.7)',
+                    'rgba(153, 102, 255, 0.7)',
+                    'rgba(255, 159, 64, 0.7)'
+                ],
+                borderColor: [
+                    'rgba(54, 162, 235, 1)',
+                    'rgba(75, 192, 192, 1)',
+                    'rgba(255, 206, 86, 1)',
+                    'rgba(255, 99, 132, 1)',
+                    'rgba(153, 102, 255, 1)',
+                    'rgba(255, 159, 64, 1)'
+                ],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            scales: {
+                y: { beginAtZero: true }
+            }
+        }
+    });
+    
+    // Confidence Trend Line Chart
+    const trendCtx = document.getElementById('confidenceTrendChart').getContext('2d');
+    new Chart(trendCtx, {
+        type: 'line',
+        data: {
+            labels: Array.from({length: confidenceTrend.length}, (_, i) => i + 1),
+            datasets: [{
+                label: 'Confidence (%)',
+                data: confidenceTrend.map(x => (x * 100).toFixed(2)),
+                borderColor: 'rgba(75, 192, 192, 1)',
+                backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                fill: true,
+                tension: 0.4,
+                pointRadius: 4,
+                pointBackgroundColor: 'rgba(75, 192, 192, 1)'
+            }]
+        },
+        options: {
+            scales: {
+                y: { beginAtZero: true, max: 100 }
+            }
+        }
+    });
+    
+    // Pie Chart
+    const pieCtx = document.getElementById('pieChart').getContext('2d');
+    new Chart(pieCtx, {
+        type: 'doughnut',
+        data: {
+            labels: Object.keys(classDistribution),
+            datasets: [{
+                data: Object.values(classDistribution),
+                backgroundColor: [
+                    'rgba(54, 162, 235, 0.8)',
+                    'rgba(75, 192, 192, 0.8)',
+                    'rgba(255, 206, 86, 0.8)',
+                    'rgba(255, 99, 132, 0.8)',
+                    'rgba(153, 102, 255, 0.8)',
+                    'rgba(255, 159, 64, 0.8)'
+                ],
+                borderWidth: 2
+            }]
+        }
+    });
+</script>
+{% endblock %}

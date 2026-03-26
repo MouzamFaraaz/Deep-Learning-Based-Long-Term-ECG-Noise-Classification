@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card p-4">
+            <h2>Train ECG Classification Model</h2>
+            <p class="text-muted">Select the architecture and hyperparameters for training the ECG classification model.</p>
+            
+            {% if get_flashed_messages() %}
+            <div class="alert alert-info alert-dismissible fade show" role="alert">
+                {% for message in get_flashed_messages() %}
+                    {{ message }}
+                {% endfor %}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            {% endif %}
+            
+            <form method="POST" class="mt-4" id="trainingForm">
+                <div class="mb-4">
+                    <label class="form-label"><strong>Select Algorithm</strong></label>
+                    <select name="algorithm" class="form-control bg-transparent text-white" required>
+                        <option value="" disabled selected>-- Choose Algorithm --</option>
+                        <option value="1D-CNN (Scratch)">1D-CNN (Built from Scratch)</option>
+                        <option value="ResNet-50 (Transfer Learning)">ResNet-50 (Transfer Learning)</option>
+                        <option value="VGG-16 (Transfer Learning)">VGG-16 (Transfer Learning)</option>
+                        <option value="Autoencoder (Interpretable)">Autoencoder (Interpretable Architecture)</option>
+                    </select>
+                    <small class="text-muted d-block mt-2">
+                        • <strong>1D-CNN:</strong> Fast, interpretable, designed for ECG signals<br/>
+                        • <strong>ResNet-50:</strong> High accuracy, transfer learning<br/>
+                        • <strong>VGG-16:</strong> Feature extraction, transfer learning<br/>
+                        • <strong>Autoencoder:</strong> Interpretable latent space analysis
+                    </small>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label"><strong>Epochs</strong></label>
+                        <input type="number" name="epochs" class="form-control bg-transparent text-white" value="50" min="1" max="200" required>
+                        <small class="text-muted">Number of training iterations (recommended: 30-100)</small>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label"><strong>Batch Size</strong></label>
+                        <input type="number" name="batch_size" class="form-control bg-transparent text-white" value="32" min="8" max="128" required>
+                        <small class="text-muted">Samples per gradient update (typical: 16, 32, 64)</small>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn-success btn-lg w-100 mt-3" id="trainBtn">
+                    <i class="spinner-border spinner-border-sm" id="spinner" style="display:none; margin-right: 5px;"></i>
+                    Start Training
+                </button>
+            </form>
+            
+            <div id="training-info" class="mt-4 p-3 bg-dark rounded border border-secondary" style="display:none;">
+                <p class="text-success"><strong>Training in progress...</strong></p>
+                <p class="text-muted">You can check the Reports page for updates. This may take several minutes.</p>
+                <div class="progress" style="height: 20px;">
+                    <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 100%"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card p-3 mt-4">
+            <h5>Training Guidelines</h5>
+            <ul class="text-muted">
+                <li>Dataset: MIT-BIH Arrhythmia Database (6 classes: N, S, V, F, Q, M)</li>
+                <li>Input: 128x128 grayscale ECG signal images</li>
+                <li>Output: Classification predictions with confidence scores</li>
+                <li>GPU acceleration: Recommended for faster training</li>
+                <li>Training time: 1D-CNN (~15-30min), ResNet/VGG (~30-60min)</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('trainingForm').addEventListener('submit', function(e) {
+        const trainBtn = document.getElementById('trainBtn');
+        const spinner = document.getElementById('spinner');
+        const trainingInfo = document.getElementById('training-info');
+        
+        trainBtn.disabled = true;
+        spinner.style.display = 'inline-block';
+        trainingInfo.style.display = 'block';
+    });
+</script>
+{% endblock %}
